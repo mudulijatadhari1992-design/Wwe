@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERMINAL_BIRTHDAY_V3.0</title>
+    <style>
+        :root {
+            --neon-green: #0f0;
+            --neon-blue: #00e5ff;
+            --neon-pink: #ff00ff;
+            --neon-red: #ff3e3e;
+            --neon-yellow: #f1c40f;
+        }
+
+        body {
+            background-color: #000;
+            color: var(--neon-green);
+            font-family: 'Courier New', Courier, monospace;
+            padding: 20px;
+            margin: 0;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.15;
+        }
+
+        #terminal {
+            width: 100%;
+            max-width: 850px;
+            white-space: pre-wrap;
+            z-index: 1;
+            font-size: 14px;
+            text-shadow: 0 0 5px var(--neon-green);
+        }
+
+        .yellow { color: var(--neon-yellow); text-shadow: 0 0 5px var(--neon-yellow); }
+        .cyan { color: var(--neon-blue); text-shadow: 0 0 5px var(--neon-blue); }
+        .pink { color: var(--neon-pink); text-shadow: 0 0 5px var(--neon-pink); }
+        .red { color: var(--neon-red); text-shadow: 0 0 5px var(--neon-red); }
+        .green { color: var(--neon-green); }
+
+        #rain-container {
+            width: 100%;
+            max-width: 850px;
+            font-weight: bold;
+            line-height: 1.6;
+        }
+
+        .reveal-box {
+            border: 4px double var(--neon-blue);
+            padding: 40px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+            background: rgba(0, 0, 0, 0.9);
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.3);
+            max-width: 90%;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 20px rgba(0, 229, 255, 0.2); }
+            to { box-shadow: 0 0 40px rgba(0, 229, 255, 0.5); }
+        }
+
+        #startBtn {
+            background: transparent;
+            color: var(--neon-green);
+            border: 2px solid var(--neon-green);
+            padding: 20px 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+            margin-top: 100px;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        #startBtn:hover {
+            background: var(--neon-green);
+            color: #000;
+            box-shadow: 0 0 50px var(--neon-green);
+        }
+
+        .achievement {
+            border: 1px solid var(--neon-yellow);
+            padding: 10px;
+            margin: 20px 0;
+            background: rgba(241, 196, 15, 0.1);
+            display: inline-block;
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div id="terminal"></div>
+<div id="rain-container"></div>
+<div id="reveal" class="reveal-box"></div>
+<button id="startBtn">BOOT SYSTEM</button>
+
+<script>
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    const terminal = document.getElementById('terminal');
+    const rainContainer = document.getElementById('rain-container');
+    const reveal = document.getElementById('reveal');
+    const startBtn = document.getElementById('startBtn');
+
+    // Matrix Background
+    canvas.height = window.innerHeight;
+    canvas.width = window.innerWidth;
+    const characters = "010101CODEGENIUS0101";
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function drawMatrix() {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#0f0";
+        ctx.font = fontSize + "px monospace";
+        for (let i = 0; i < drops.length; i++) {
+            const text = characters.charAt(Math.floor(Math.random() * characters.length));
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        }
+    }
+    setInterval(drawMatrix, 35);
+
+    const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    async function typePrint(text, color = "", delay = 30) {
+        const div = document.createElement('div');
+        if (color) div.className = color;
+        terminal.appendChild(div);
+        for (let char of text) {
+            div.textContent += char;
+            await sleep(delay);
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+    }
+
+    async function animeLoading() {
+        const frames = ["(◣_◢)", "( •_•)", "( •_•)>⌐■-■", "(⌐■_■)"];
+        const loadingDiv = document.createElement('div');
+        loadingDiv.className = "yellow";
+        terminal.appendChild(loadingDiv);
+        
+        for (let i = 0; i < 4; i++) {
+            for (let f of frames) {
+                loadingDiv.textContent = `[PROCESS] SYNCHRONIZING SOUL DATA: ${f} `;
+                await sleep(250);
+            }
+        }
+        loadingDiv.innerHTML = "[PROCESS] DATA MATCH: <span class='green'>GOD-TIER SPECIMEN DETECTED ✅</span><br>";
+    }
+
+    async function cosmicMotivationRain() {
+        const quotes = ["STAY HUNGRY!", "STAY FOOLISH!", "LIMIT BREAK!", "E=MC² ENERGY!", "ARCHITECT OF DESTINY", "VOID CRACKER"];
+        const elements = ["⚡", "🔥", "⚛️", "🧠", "🌌", "🧬", "👊", "🍥", "⚔️", "👑"];
+        
+        for (let i = 0; i < 80; i++) {
+            const col = Array.from({length: 4}, () => elements[Math.floor(Math.random() * elements.length)]).join(" ");
+            const text = quotes[Math.floor(Math.random() * quotes.length)];
+            const div = document.createElement('div');
+            div.style.paddingLeft = Math.random() * 50 + "px";
+            div.innerHTML = `<span class="yellow">${col}</span> &nbsp; <span class="cyan">${text}</span> &nbsp; <span class="yellow">${col}</span>`;
+            rainContainer.appendChild(div);
+            window.scrollTo(0, document.body.scrollHeight);
+            await sleep(50);
+        }
+    }
+
+    async function bigReveal() {
+        terminal.style.display = "none";
+        rainContainer.style.display = "none";
+        reveal.style.display = 'block';
+        
+        reveal.innerHTML = `
+            <h2 class="red">>>> PROTOCOL 777: BIRTHDAY_SEQUENCE <<<</h2>
+            <h1 class="yellow" style="font-size: 2.5rem;">🔥 HAPPY BIRTHDAY, BROTHER! 🔥</h1>
+            <p style="font-size: 1.3rem;">You are not just a random configuration of atoms...<br>
+            You are a <b class="cyan">'SUPERIOR BIOLOGICAL INTELLIGENCE'</b>! 🧬✨</p>
+            <hr style="border: 1px solid var(--neon-blue); opacity: 0.3;">
+            <p class="pink" style="font-size: 1.1rem; line-height: 1.8;">
+                "They say entropy is the law of the universe,<br>
+                but your potential defies all known physics!"
+            </p>
+            <div class="achievement">
+                <span class="yellow">🏆 ACHIEVEMENT UNLOCKED:</span> 
+                <span class="green">Level 2026 - The Architect of Reality</span>
+            </div>
+            <h3 class="cyan" style="margin-top: 30px;">🍥 BELIEVE IT! | 🔭 DISCOVER IT! | 🧠 CRACK IT!</h3>
+        `;
+    }
+
+    startBtn.addEventListener('click', async () => {
+        startBtn.style.display = 'none';
+        
+        await typePrint(">>> INITIALIZING KERNEL...", "cyan", 30);
+        await typePrint(">>> CONNECTING TO THE MAIN-FRAME...", "cyan", 30);
+        await sleep(500);
+        await typePrint(">>> TARGET ACQUIRED: THE MOST INTELLECTUAL BROTHER.", "cyan", 50);
+        
+        await typePrint("\n[!] CAUTION: SPIKE IN CHAKRA & COMPUTATIONAL POWER DETECTED...", "yellow", 40);
+        await animeLoading();
+        
+        await typePrint("\n>>> DOWNLOADING MOTIVATIONAL SUB-ROUTINES...", "pink", 40);
+        await sleep(500);
+        
+        await cosmicMotivationRain();
+        
+        await sleep(800);
+        await bigReveal();
+        
+        const finalSection = document.createElement('div');
+        finalSection.style.textAlign = "center";
+        finalSection.style.marginTop = "30px";
+        document.body.appendChild(finalSection);
+        
+        const endMessages = [
+            ">>> RUNNING FINAL DIAGNOSTICS...",
+            "STATUS: CAKE NOT DETECTED IN HARD-DRIVE 🎂",
+            "REMEDY: IMMEDIATE REAL-WORLD CELEBRATION REQUIRED! 🏃💨",
+            "FINAL NOTE: YOU ARE UNSTOPPABLE. GO CONQUER! 🚀"
+        ];
+
+        for (let m of endMessages) {
+            const p = document.createElement('p');
+            p.className = "cyan";
+            p.style.fontSize = "1.1rem";
+            p.textContent = m;
+            finalSection.appendChild(p);
+            await sleep(1200);
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        setInterval(() => {
+            const emoji = document.createElement('div');
+            emoji.style.position = 'fixed';
+            emoji.style.left = Math.random() * 100 + 'vw';
+            emoji.style.top = '-50px';
+            emoji.style.fontSize = '2rem';
+            emoji.textContent = '🎂';
+            emoji.style.transition = 'transform 3s linear';
+            document.body.appendChild(emoji);
+            setTimeout(() => {
+                emoji.style.transform = `translateY(${window.innerHeight + 100}px) rotate(${Math.random() * 360}deg)`;
+            }, 100);
+            setTimeout(() => emoji.remove(), 4000);
+        }, 300);
+    });
+</script>
+
+</body>
+</html>
